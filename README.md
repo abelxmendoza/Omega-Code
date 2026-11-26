@@ -6,10 +6,15 @@
   <img src="image/README/1719064424761.png" alt="Omega-1 Logo" width="300"/>
 </p>
 
-Omega-1 is a modular autonomous robotics platform built around a Raspberry Pi 4B and a
+Omega-1 is a modular robotics platform built around a Raspberry Pi 4B and a
 Freenove 4WD chassis. It runs a **hybrid architecture**: a Next.js web UI and FastAPI
 backend handle operator interaction, while ROS2 (Humble) handles motor control, sensor
-integration, servo pan-tilt, and autonomous operation.
+integration, and servo pan-tilt.
+
+> **Current status (November 2026):** Omega-1 is driven by **manual teleop** (web UI
+> and Xbox controller). The autonomy modes in this repo are in active development —
+> they are not how the robot drives today. The hardware is currently offline for
+> maintenance.
 
 ---
 
@@ -1036,7 +1041,9 @@ The auto-fallback is implemented in two layers:
 
 ## Autonomy Modes
 
-The **Autonomy** panel (main dashboard) exposes the three modes that run real hardware on Omega-1:
+The **Autonomy** panel (main dashboard) exposes the three autonomy modes under
+development for Omega-1 (the robot's working drive mode today is manual teleop —
+see the status note at the top of this README):
 
 | Mode | Backend class | Hardware required |
 |---|---|---|
