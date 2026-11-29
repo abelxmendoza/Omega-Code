@@ -18,6 +18,13 @@ integration, and servo pan-tilt.
 
 ---
 
+## Omega1 digital twin
+
+The shared roadmap starts with a D455 and Jetson capture of the living room, then brings a calibrated Omega1 from RobotForge into that RealmForge XR world. This repo provides the physical robot configuration and, when the robot is back in service, measurements from repeatable drive, turn and stop runs for the RobotForge simulation. The room capture runs through [Jetson-RealSense-Perception](https://github.com/abelxmendoza/Jetson-RealSense-Perception).
+
+- [Darkstar Robotics cross-app roadmap](https://github.com/abelxmendoza/RobotForge-Hackathon/blob/main/docs/superpowers/plans/2026-11-29-darkstar-robotics.md)
+- [RealSense living-room capture plan](https://github.com/abelxmendoza/RobotForge-Hackathon/blob/main/docs/superpowers/plans/2026-11-29-realsense-lingbot-map.md)
+
 ## Quick Start
 
 ### New Pi or SD card — one script does everything
