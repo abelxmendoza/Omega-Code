@@ -1,11 +1,10 @@
 import Head from 'next/head';
 import CarControlPanel from '@/components/control/CarControlPanel';
-import SpeedControl from '@/components/control/SpeedControl';
 import { useCommand } from '@/context/CommandContext';
 import { COMMAND } from '@/control_definitions';
 
 export default function RobotForgeController() {
-  const { status, sendCommand } = useCommand();
+  const { status, sendCommand, speedPct } = useCommand();
   const connected = status === 'connected';
 
   return (
@@ -19,7 +18,17 @@ export default function RobotForgeController() {
         </p>
         <p>Use the drive pad or WASD. Watch the rover in Gazebo.</p>
         <CarControlPanel />
-        <SpeedControl />
+        <div className="flex flex-wrap items-center gap-3" aria-label="Drive speed">
+          <output aria-live="polite">Speed {speedPct}%</output>
+          <button type="button" disabled={!connected} onClick={() => sendCommand(COMMAND.DECREASE_SPEED)}
+            className="rounded bg-slate-700 px-3 py-2 text-white disabled:opacity-50">
+            Decrease speed
+          </button>
+          <button type="button" disabled={!connected} onClick={() => sendCommand(COMMAND.INCREASE_SPEED)}
+            className="rounded bg-slate-700 px-3 py-2 text-white disabled:opacity-50">
+            Increase speed
+          </button>
+        </div>
         <button type="button" disabled={!connected} onClick={() => sendCommand(COMMAND.STOP)}
           className="rounded bg-red-700 px-4 py-2 text-white disabled:opacity-50">
           Stop

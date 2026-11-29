@@ -23,6 +23,7 @@ interface DemoModeContextType {
   demoMode:          boolean;
   /** true when connectionMode === 'sim-backend' */
   simBackendMode:    boolean;
+  robotForgeMode:    boolean;
   /** Backward-compat shim: true → frontend-demo, false → live */
   setDemoMode:       (enabled: boolean) => void;
   engine:            SimEngine;
@@ -42,7 +43,8 @@ const VALID_MODES: ConnectionMode[] = ['live', 'sim-backend', 'frontend-demo'];
 export function DemoModeProvider({ children }: { children: React.ReactNode }) {
   const { pathname } = useRouter();
   const [storedMode, setConnectionModeState] = useState<ConnectionMode>('live');
-  const connectionMode = pathname === '/robotforge' ? 'sim-backend' : storedMode;
+  const robotForgeMode = pathname === '/robotforge';
+  const connectionMode = robotForgeMode ? 'sim-backend' : storedMode;
   const [isHydrated, setIsHydrated] = useState(false);
   const engineRef = useRef<SimEngine>(new SimEngine());
 
@@ -101,11 +103,12 @@ export function DemoModeProvider({ children }: { children: React.ReactNode }) {
       setConnectionMode,
       demoMode,
       simBackendMode,
+      robotForgeMode,
       setDemoMode,
       engine: engineRef.current,
       isHydrated,
     }),
-    [connectionMode, setConnectionMode, demoMode, simBackendMode, setDemoMode, isHydrated],
+    [connectionMode, setConnectionMode, demoMode, simBackendMode, robotForgeMode, setDemoMode, isHydrated],
   );
 
   return (

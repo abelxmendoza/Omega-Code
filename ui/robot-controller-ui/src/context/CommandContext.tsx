@@ -163,7 +163,8 @@ export const useCommand = (): CommandContextType => {
 Manages WebSocket connection, command logging, status, and heartbeat. Provides CommandContext to children.
 */
 export const CommandProvider: React.FC<{ children: ReactNode }> = ({ children }) => {
-  const { demoMode, simBackendMode, isHydrated } = useDemoMode();
+  const { demoMode, simBackendMode, robotForgeMode, isHydrated } = useDemoMode();
+  const simPort = robotForgeMode ? process.env.NEXT_PUBLIC_ROBOTFORGE_PORT || '8000' : '8000';
   const [commands, setCommands] = useState<CommandEntry[]>([]);
   const [status, setStatus] = useState<ServerStatus>('disconnected');
   const [latencyMs, setLatencyMs] = useState<number | null>(null);
@@ -377,7 +378,7 @@ export const CommandProvider: React.FC<{ children: ReactNode }> = ({ children })
     // In sim-backend mode: present as connected optimistically.
     // The actual WS connect below still runs — this just sets immediate feedback.
     if (simBackendMode) {
-      addCommand('[SIM] Connecting to local sim backend (localhost:8000)…');
+      addCommand(`[SIM] Connecting to local sim backend (localhost:${simPort})…`);
     }
 
     shouldReconnect.current = true;
@@ -578,7 +579,7 @@ export const CommandProvider: React.FC<{ children: ReactNode }> = ({ children })
       const wsPromise = simBackendMode
         ? new Promise<WebSocket>((resolve, reject) => {
             if (abort.signal.aborted) { reject(new Error('aborted')); return; }
-            const sock = new WebSocket('ws://localhost:8000/ws/movement');
+            const sock = new WebSocket(`ws://localhost:${simPort}/ws/movement`);
             const onOpen  = () => { cleanup(); resolve(sock); };
             const onError = () => { cleanup(); reject(new Error('sim-backend WS failed')); };
             const onAbort = () => { cleanup(); sock.close(); reject(new Error('aborted')); };
@@ -640,7 +641,7 @@ export const CommandProvider: React.FC<{ children: ReactNode }> = ({ children })
         addCommand('WebSocket connection closed during cleanup');
       }
     };
-  }, [demoMode, simBackendMode, isHydrated, addCommand, applyServoTelemetry, cleanupHeartbeat, requestStatus, startHeartbeat, startStatusPoll, stopStatusPoll]);
+  }, [demoMode, simBackendMode, simPort, isHydrated, addCommand, applyServoTelemetry, cleanupHeartbeat, requestStatus, startHeartbeat, startStatusPoll, stopStatusPoll]);
 
   return (
     <CommandContext.Provider
