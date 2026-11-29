@@ -9,6 +9,7 @@ import React, {
   useRef,
   useState,
 } from 'react';
+import { useRouter } from 'next/router';
 import { SimEngine } from '@/utils/sim_engine';
 
 // ── Types ─────────────────────────────────────────────────────────────────────
@@ -39,7 +40,9 @@ const STORAGE_KEY = 'omega_connection_mode';
 const VALID_MODES: ConnectionMode[] = ['live', 'sim-backend', 'frontend-demo'];
 
 export function DemoModeProvider({ children }: { children: React.ReactNode }) {
-  const [connectionMode, setConnectionModeState] = useState<ConnectionMode>('live');
+  const { pathname } = useRouter();
+  const [storedMode, setConnectionModeState] = useState<ConnectionMode>('live');
+  const connectionMode = pathname === '/robotforge' ? 'sim-backend' : storedMode;
   const [isHydrated, setIsHydrated] = useState(false);
   const engineRef = useRef<SimEngine>(new SimEngine());
 

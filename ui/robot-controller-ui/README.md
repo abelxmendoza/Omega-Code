@@ -105,6 +105,14 @@ You can also use the root Makefile to export the correct profile automatically:
 make ui-dev PROFILE=lan
 ```
 
+## Drive the RobotForge Omega1 prototype
+
+Start the RobotForge Omega1 Gazebo world and its `robotforge-omega-controller`
+bridge, then open http://localhost:3000/robotforge in this UI. Use the drive pad or WASD and
+watch the rover in Gazebo. This uses the local movement WebSocket on port 8000.
+The RobotForge bridge and the Omega-Code standalone SIL backend use the same
+port, so run only one of them at a time.
+
 ## Testing and linting
 
 ```bash

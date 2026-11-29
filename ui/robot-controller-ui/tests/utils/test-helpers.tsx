@@ -9,6 +9,7 @@ import { render, RenderOptions } from '@testing-library/react';
 import { Provider } from 'react-redux';
 import { configureStore } from '@reduxjs/toolkit';
 import { RouterContext } from 'next/dist/shared/lib/router-context.shared-runtime';
+import { DemoModeProvider } from '@/context/DemoModeContext';
 import { CommandProvider } from '@/context/CommandContext';
 import { CapabilityProvider } from '@/context/CapabilityContext';
 import { SystemModeProvider } from '@/context/SystemModeContext';
@@ -61,6 +62,7 @@ export const renderWithProviders = (
     return (
       <RouterContext.Provider value={mockRouter}>
         <Provider store={store}>
+          <DemoModeProvider>
           <SystemModeProvider>
             <CapabilityProvider>
               <CommandProvider>
@@ -68,6 +70,7 @@ export const renderWithProviders = (
               </CommandProvider>
             </CapabilityProvider>
           </SystemModeProvider>
+          </DemoModeProvider>
         </Provider>
       </RouterContext.Provider>
     );

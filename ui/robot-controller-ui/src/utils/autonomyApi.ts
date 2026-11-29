@@ -24,7 +24,7 @@ Notes:
 export type AutonomyMode =
   | 'idle' | 'patrol' | 'follow' | 'dock' | 'line_track'
   | 'line_follow' | 'avoid_obstacles' | 'edge_detect' | 'waypoints'
-  | 'color_track' | 'aruco' | 'person_follow' | 'scan_servo';
+  | 'color_track' | 'aruco' | 'aruco_seek' | 'person_follow' | 'scan_servo';
 
 // Keep params open-ended; UI can pass any shape your backend expects.
 export type AutonomyParams = Record<string, unknown>;

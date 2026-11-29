@@ -15,11 +15,12 @@ export interface PiGamepadState {
 
 const POLL_INTERVAL_MS = 10_000; // gamepad presence doesn't need sub-second precision
 
-export function usePiGamepad(apiBase: string): PiGamepadState {
+export function usePiGamepad(apiBase: string, disabled = false): PiGamepadState {
   const [state, setState] = useState<PiGamepadState>({ connected: false, name: '' });
   const timerRef = useRef<ReturnType<typeof setInterval> | null>(null);
 
   useEffect(() => {
+    if (disabled) return;
     const base = (apiBase || '').replace(/\/$/, '') || 'http://localhost:8000';
     const url = `${base}/gamepad/status`;
 
@@ -43,7 +44,7 @@ export function usePiGamepad(apiBase: string): PiGamepadState {
     return () => {
       if (timerRef.current) clearInterval(timerRef.current);
     };
-  }, [apiBase]);
+  }, [apiBase, disabled]);
 
   return state;
 }

@@ -43,7 +43,6 @@ import { useGamepad } from '../hooks/useGamepad';
 import { usePiGamepad } from '../hooks/usePiGamepad';
 import XboxControllerStatus from '../components/control/XboxControllerStatus';
 import LocalizationPanel from '../components/LocalizationPanel';
-import { useArucoStream } from '../hooks/useArucoStream';
 
 // Autonomy API client (HTTP wire → FastAPI /autonomy/* endpoints)
 import {
@@ -129,9 +128,6 @@ export default function Home() {
   /* ---- Pi-side controller detection (polls /gamepad/status every 3 s) ---- */
   const apiBase = (process.env.NEXT_PUBLIC_API_URL ?? '').replace(/\/$/, '') || 'http://localhost:8000';
   const piGamepad = usePiGamepad(apiBase, demoMode);
-
-  /* ---- ArUco overlay detections from /ws/aruco ---- */
-  const arucoDetections = useArucoStream();
 
   /* ---------------- Autonomy API (HTTP wire → FastAPI :8000) --------------- */
   const autonomyApi = useMemo(() => {
@@ -260,6 +256,7 @@ export default function Home() {
                         );
                         break;
                       case 'aruco':
+                      case 'aruco_seek':
                         simEngine.startArUcoSeek(null);
                         break;
                       case 'avoid_obstacles':
@@ -341,7 +338,6 @@ export default function Home() {
                 src={cameraProxyUrl}
                 title="Front Camera"
                 className="w-full"
-                arucoDetections={arucoDetections}
               />
               <VisionModePanel />
             </div>

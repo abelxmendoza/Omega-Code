@@ -118,7 +118,7 @@ const ConnectionModeSelector: React.FC<ConnectionModeSelectorProps> = ({ classNa
 
       {connectionMode === 'sim-backend' && (
         <div className="rounded-lg border border-blue-600/30 bg-blue-900/15 px-3 py-2 text-xs text-blue-300">
-          <strong className="font-semibold">Sim Backend active.</strong> Start the server locally:
+          <strong className="font-semibold">Sim Backend active.</strong> For the RobotForge Omega1 Gazebo world, run <code>robotforge-omega-controller</code> in RobotForge. For Omega-Code’s standalone simulator, run:
           <code className="block mt-1 font-mono text-[11px] text-blue-200 bg-blue-950/50 rounded px-2 py-1">
             cd servers/robot_controller_backend && ./scripts/start_sim_local.sh
           </code>

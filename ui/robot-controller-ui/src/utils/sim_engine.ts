@@ -503,7 +503,6 @@ export class SimEngine {
         if (this.navPhase === 'rotating') return 'TURNING';
         if (this.navPhase === 'moving')   return 'NAVIGATING';
         return 'DONE';
-      default: return this.behaviorMode.toUpperCase();
     }
   }
 

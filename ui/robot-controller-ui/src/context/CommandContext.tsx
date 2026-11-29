@@ -386,7 +386,7 @@ export const CommandProvider: React.FC<{ children: ReactNode }> = ({ children })
       ws.current = wsInstance;
       setWsUrl(wsInstance.url);
 
-      wsInstance.onopen = () => {
+      const onOpen = () => {
         // Reset backoff on successful connection
         backoffRef.current = 1000;
         
@@ -562,6 +562,9 @@ export const CommandProvider: React.FC<{ children: ReactNode }> = ({ children })
         addCommand(`WebSocket error: ${errMsg}`);
         // onclose will handle reconnect
       };
+      // Both connection helpers can resolve after the socket has opened.
+      wsInstance.onopen = onOpen;
+      if (wsInstance.readyState === WebSocket.OPEN) onOpen();
     };
 
     // AbortController lets us cancel an in-flight connectMovementWs() when
