@@ -13,7 +13,7 @@ mac-address-randomization=never
 
 [wifi-security]
 key-mgmt=wpa-psk
-psk=omega1234
+psk=CHANGE_ME_SET_LOCALLY_NOT_IN_GIT
 
 [ipv4]
 method=shared

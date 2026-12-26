@@ -36,7 +36,7 @@ NETWORK_DIR="$REPO_ROOT/scripts/network"
 
 # ── Config (override via args) ────────────────────────────────────────────────
 AP_SSID="Omega1-AP"
-AP_PASSWORD="omega1robot"
+AP_PASSWORD="${OMEGA_AP_PASSWORD:-}"  # required: set OMEGA_AP_PASSWORD or pass --ap-password=... (no default; old default was published and must be rotated)
 AP_IP="10.42.0.1/24"
 AP_CHANNEL="6"
 HOME_WIFI_CON="SpectrumSetup-89"   # NM connection name for home WiFi
@@ -44,9 +44,15 @@ HOME_WIFI_CON="SpectrumSetup-89"   # NM connection name for home WiFi
 for arg in "$@"; do
   case "$arg" in
     --wifi-ssid=*)   HOME_WIFI_CON="${arg#*=}" ;;
-    --ap-password=*) AP_PASSWORD="${arg#*=}" ;;
+    --ap-password=*) AP_PASSWORD="${OMEGA_AP_PASSWORD:-}"  # required: set OMEGA_AP_PASSWORD or pass --ap-password=... (no default; old default was published and must be rotated) ;;
   esac
 done
+
+
+if [ -z "$AP_PASSWORD" ] || [ "${#AP_PASSWORD}" -lt 8 ]; then
+  echo "ERROR: set OMEGA_AP_PASSWORD (min 8 chars) or pass --ap-password=... — there is no default password." >&2
+  exit 1
+fi
 
 echo "=== Omega-1 AP Mode Setup ==="
 echo "AP SSID:    $AP_SSID"
@@ -143,7 +149,7 @@ echo "    omega-ap status  show current mode"
 echo ""
 echo "  Field use:"
 echo "    WiFi SSID:  $AP_SSID"
-echo "    Password:   $AP_PASSWORD"
+echo "    Password: (set via OMEGA_AP_PASSWORD / --ap-password, not printed)"
 echo "    Robot IP:   10.42.0.1"
 echo "    UI:         http://10.42.0.1:8000"
 echo "    SSH:        ssh omega1@10.42.0.1"
