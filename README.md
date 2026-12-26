@@ -11,19 +11,50 @@ Freenove 4WD chassis. It runs a **hybrid architecture**: a Next.js web UI and Fa
 backend handle operator interaction, while ROS2 (Humble) handles motor control, sensor
 integration, and servo pan-tilt.
 
-> **Current status (November 2026):** Omega-1 is driven by **manual teleop** (web UI
-> and Xbox controller). The autonomy modes in this repo are in active development —
-> they are not how the robot drives today. The hardware is currently offline for
-> maintenance.
+## Status (Dec 26, 2026)
+
+Omega-1 is a **manually remote-controlled** robot (web UI and Xbox controller)
+built around a Raspberry Pi 4B. It is **not autonomous**: the autonomy modes in
+this repo are in development and are not how the robot drives today. It has
+**no lidar and no lidar SLAM** (a future RPLIDAR/slam_toolbox idea is listed
+under Roadmap only). The hardware is currently offline with hardware issues,
+so the drive stack below describes the last working configuration, not a
+robot that is running today.
+
+Latest work on `master` (Nov 27–29, 2026) is the multi-camera bench capture
+pipeline described next, plus linking the RealSense digital-twin roadmap.
+There is no public live deployment of the robot UI; the UI runs locally
+against the Pi (see Quick Start).
 
 ---
 
 ## Omega1 digital twin
 
-The shared roadmap starts with a D455 and Jetson capture of the living room, then brings a calibrated Omega1 from RobotForge into that RealmForge XR world. This repo provides the physical robot configuration and, when the robot is back in service, measurements from repeatable drive, turn and stop runs for the RobotForge simulation. The room capture runs through [Jetson-RealSense-Perception](https://github.com/abelxmendoza/Jetson-RealSense-Perception).
+The shared roadmap starts with a D455 and Jetson capture of the living room, then brings a calibrated Omega1 from RobotForge into that RealmForge XR world. This repo provides the physical robot configuration and, when the robot is back in service, measurements from repeatable drive, turn and stop runs for the RobotForge simulation. Room capture work also lives in [Jetson-RealSense-Perception](https://github.com/abelxmendoza/Jetson-RealSense-Perception); the bench capture pipeline in this repo is described below.
 
 - [Darkstar Robotics cross-app roadmap](https://github.com/abelxmendoza/RobotForge-Hackathon/blob/main/docs/superpowers/plans/2026-11-29-darkstar-robotics.md)
 - [RealSense living-room capture plan](https://github.com/abelxmendoza/RobotForge-Hackathon/blob/main/docs/superpowers/plans/2026-11-29-realsense-lingbot-map.md)
+
+## Bench capture pipeline (added Nov 27, 2026)
+
+`python -m capture` records and validates multi-camera bench sessions —
+RealSense D455 (depth + color `.bag`, USB 3 enforced), phone, and MacBook —
+for digital-twin and perception work. This is bench data collection, not
+robot autonomy; the phone and MacBook cameras are started by hand.
+
+- `take` records the D455 and the take's UTC window; `ingest` files phone /
+  MacBook clips under their take by recording time and device metadata.
+- Sync is found from a light-flick edge visible in every stream (either
+  direction, threshold scaled to the scene, camera auto-exposure warmup
+  ignored), with a clap in the phone/Mac audio as a cross-check.
+- `validate` writes a per-take `manifest.json` (hashes, offsets, frame
+  stats, per-stream lighting) with PASS/FAIL checks for missing files, depth
+  coverage, dropped frames, frame rate, sync, overlap, and clap agreement.
+- `python -m capture light-check` shows live brightness, depth coverage, and
+  flick markers before recording, and can save a color|depth snapshot for
+  aiming the camera. It records nothing.
+- The capture tests run on synthetic clips with no camera attached
+  (25 tests passing as of the Nov 27, 2026 commits).
 
 ## Quick Start
 
@@ -73,7 +104,7 @@ npm run dev   # http://localhost:3000
 ## Engineering Overview
 
 During development the control system exhibited critical instability: duplicate WebSocket
-channels sent conflicting motor commands, frontend polling exceeded ~240 requests/min
+channels sent conflicting motor commands, frontend polling exceeded roughly 240 requests/min (observed during development, not a current benchmark)
 (overwhelming the Pi's FastAPI backend), health checks silently failed by issuing
 `fetch("ws://...")` calls (WS scheme is illegal for HTTP fetch), and the Performance
 Dashboard displayed randomly-generated fake data that masked real system state.
@@ -83,15 +114,15 @@ The system was redesigned into a centralized, fault-tolerant architecture:
 | Problem | Solution |
 |---|---|
 | Duplicate WebSocket control channels | Single-source-of-truth via `CommandContext`; all command sending delegates through one WS connection |
-| ~240 HTTP requests/min to dead endpoints | Circuit breakers on every poller (3 failures → 60 s backoff); polling reduced to <10 req/min at rest |
+| ~240 HTTP requests/min to dead endpoints | Circuit breakers on every poller (3 failures → 60 s backoff); polling reduced to under 10 req/min at rest (as observed at the time) |
 | N independent health-check loops | `SystemHealthService` singleton + `SystemHealthContext` — one `/api/health` probe loop for the entire app |
 | `fetch("ws://...")` silent failures | `toHealthUrl()` / `wsUrlToHttp()` normalize all WS URLs to HTTP before any fetch call |
 | Fake simulated performance data | Removed; `PerformanceDashboard` shows real Pi metrics or a clear "backend offline" state |
-| No automated test coverage | 156 tests added: unit (circuit breaker, URL helpers, env profile), integration (context, API), E2E (Cypress) |
+| No automated test coverage | Automated tests added: unit (circuit breaker, URL helpers, env profile), integration (context, API), E2E (Cypress). Test counts in this README were not re-verified for the Dec 26, 2026 update |
 | N duplicate system-mode polling loops | `SystemModeContext` shares one `/api/system/mode/status` loop across all consumers — polling stays O(1) regardless of how many components mount |
 | PCA9685 shared PWM clock bug (500 Hz → invalid servo pulses) | Motor driver locked to 50 Hz; `Servo.__init__` reads the PRESCALE register on startup and auto-corrects if another process changed the frequency; all servo pulses hard-clamped to 1200–1800 µs on every command |
 
-**Result:** HTTP requests <10/min at rest, stable WS control, accurate system state, no console noise from protocol mismatches.
+**Result at the time:** HTTP requests under 10/min at rest, stable WS control, accurate system state, no console noise from protocol mismatches. These are development observations, not re-measured benchmarks.
 
 ---
 
@@ -204,6 +235,7 @@ odom
 
 ```
 Omega-Code/
+├── capture/                        # Multi-camera bench capture (python -m capture, Nov 2026)
 ├── setup.py                        # pip install -e . makes servers/ importable
 ├── ros/
 │   └── src/
@@ -269,7 +301,7 @@ Omega-Code/
 │       ├── servers/                # Gateway proxy (gateway_api.py) + snapshot blueprint
 │       ├── scripts/
 │       │   └── start_sim_local.sh  # Launch the sim stack locally (SIM_MODE=1)
-│       ├── tests/                  # 53 test files across 9 suites (unit → faults)
+│       ├── tests/                  # backend test suites (unit → faults)
 │       ├── requirements.txt        # All Python dependencies (pip install -r requirements.txt)
 │       └── main_api.py             # FastAPI entry point + security middleware stack
 └── ui/
@@ -298,7 +330,7 @@ Omega-Code/
         │   ├── utils/              # robotFetch, urlHelpers, envProfile, autonomy client
         │   ├── config/             # gateway.ts — profile-aware URL resolution
         │   └── themes/             # omega-theme.ts (dark), cyber-theme.ts (neon)
-        └── tests/                  # 156 Jest + MSW + Cypress tests
+        └── tests/                  # Jest + MSW + Cypress tests
 
 scripts/
 ├── setup_fresh_pi.sh        # Full bootstrap for new Pi/SD card (run once, then reboot)
@@ -892,10 +924,12 @@ ros2 topic pub --rate 10 /cmd_vel geometry_msgs/Twist \
 
 ---
 
-## Detection Architecture (Pi + Jetson)
+## Detection Architecture (Pi + Jetson) — in development
 
-The perception pipeline splits across two machines to keep the Pi's CPU free for
-real-time control:
+This is the intended split, not a running system: the detection node is
+roadmap work (see Roadmap), and Omega-1 drives by manual teleop today. The
+perception pipeline is designed to split across two machines to keep the Pi's
+CPU free for control:
 
 ```
 Pi                                   Jetson Orin
@@ -914,7 +948,7 @@ decision_node (Pi)
   --> /omega/servo_increment  (track detected target)
 ```
 
-Bandwidth: 640×480 JPEG @ 80% ≈ 40–60 KB/frame × 10fps ≈ 400–600 KB/s over Tailscale.
+Bandwidth estimate (not measured on the current hardware): 640×480 JPEG at 80% quality is roughly 40–60 KB/frame, so at 10 fps roughly 400–600 KB/s over Tailscale.
 
 Recorded depth-policy reports from the separate Jetson/RealSense project can be
 validated offline without connecting them to motor control. See
@@ -1020,7 +1054,7 @@ omega-ap status  # Show active connection and wlan0 IP
 
 1. Power on the Pi anywhere
 2. Wait ~45 seconds — `Omega1-AP` appears automatically if no known WiFi found
-3. Connect laptop WiFi to **`Omega1-AP`** (password: `omega1robot`)
+3. Connect laptop WiFi to **`Omega1-AP`** using the AP password you configured during setup (not published in this README)
 4. Robot backend: `http://10.42.0.1:8000`
 5. SSH: `ssh omega1@10.42.0.1`
 
@@ -1046,7 +1080,7 @@ The auto-fallback is implemented in two layers:
 
 ---
 
-## Autonomy Modes
+## Autonomy Modes (in development — not the current drive mode)
 
 The **Autonomy** panel (main dashboard) exposes the three autonomy modes under
 development for Omega-1 (the robot's working drive mode today is manual teleop —
@@ -1208,7 +1242,7 @@ pip install -e ~/Desktop/Omega-Code/
 | /cmd_vel_in → avoidance_node → /cmd_vel mux | All teleop sources (web UI + Xbox) publish /cmd_vel_in; the avoidance node is the single arbiter of /cmd_vel to motor_controller, no changes needed to motor node |
 | Camera node separate from main launch | libcamera requires env vars set before launch; isolating avoids polluting the main launch environment |
 | omega_camera as its own package | Keeps camera pipeline self-contained; easier to iterate without rebuilding all of omega_robot |
-| Detection on Jetson, not Pi | Pi 4B is CPU-only; YOLOv8n = ~2 FPS on Pi vs 40+ FPS on Jetson with TensorRT |
+| Detection on Jetson, not Pi | Pi 4B is CPU-only and is kept free for control; the Jetson Orin is the intended detection machine. No detection frame rate is claimed here — none has been measured and recorded for this README |
 | Compressed image to Jetson | Raw bgr8 = ~9 MB/s; JPEG compressed = ~500 KB/s — required for Tailscale link |
 | Keep Next.js UI | Browser-native WebSocket; no ROS on client |
 | FastAPI embeds rclpy | Single entry point; no extra bridge process |
