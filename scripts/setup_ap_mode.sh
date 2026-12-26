@@ -24,7 +24,7 @@
 # Field workflow:
 #   1. Power on Pi (anywhere)
 #   2. Wait ~45 s — Omega1-AP appears automatically if no known WiFi found
-#   3. Connect laptop to: Omega1-AP / omega1robot
+#   3. Connect laptop to: Omega1-AP / (password set via OMEGA_AP_PASSWORD, not in git)
 #   4. Robot UI at: http://10.42.0.1:8000
 #   5. SSH:         ssh omega1@10.42.0.1
 # =============================================================================
